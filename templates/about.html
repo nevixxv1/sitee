@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #60a5fa;">🎬 Добро пожаловать в FilmHub!</h1>
+    <p style="color: #94a3b8; margin-bottom: 2rem; font-size: 1.125rem;">
+        Кинотека для настоящих ценителей кино. Открывайте новые фильмы, делитесь впечатлениями и находите единомышленников.
+    </p>
+    
+    <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 3rem;">
+        <div style="flex: 1; min-width: 300px;">
+            <h2 style="color: #10b981; margin-bottom: 1rem;">🚀 Быстрый старт</h2>
+            <ul style="color: #cbd5e0; list-style: none; padding: 0;">
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    📝 <a href="{{ url_for('register') }}" style="color: #60a5fa; text-decoration: none;">Зарегистрируйтесь</a> для доступа ко всем возможностям
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    🎥 <a href="{{ url_for('film_list') }}" style="color: #60a5fa; text-decoration: none;">Исследуйте</a> нашу коллекцию фильмов
+                </li>
+                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    ✍️ <a href="{{ url_for('film_add') }}" style="color: #60a5fa; text-decoration: none;">Добавляйте</a> свои любимые фильмы
+                </li>
+                <li style="padding: 0.5rem 0;">
+                    ⭐ <a href="{{ url_for('film_list') }}" style="color: #60a5fa; text-decoration: none;">Оставляйте отзывы</a> и оценки
+                </li>
+            </ul>
+        </div>
+        
+        <div style="flex: 1; min-width: 300px;">
+            <h2 style="color: #f59e0b; margin-bottom: 1rem;">📊 Статистика</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #10b981;">{{ total_films|default(5) }}</div>
+                    <div style="color: #94a3b8;">Фильмов</div>
+                </div>
+                <div style="background: rgba(59, 130, 246, 0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">{{ total_reviews|default(5) }}</div>
+                    <div style="color: #94a3b8;">Отзывов</div>
+                </div>
+                <div style="background: rgba(139, 92, 246, 0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #8b5cf6;">{{ total_users|default(4) }}</div>
+                    <div style="color: #94a3b8;">Пользователей</div>
+                </div>
+                <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                    <div style="font-size: 2rem; font-weight: 700; color: #f59e0b;">9.2</div>
+                    <div style="color: #94a3b8;">Средний рейтинг</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if popular_films %}
+<div class="card">
+    <h2 style="color: #f472b6; margin-bottom: 1.5rem;">🏆 Популярные фильмы</h2>
+    <div class="film-grid">
+        {% for film in popular_films %}
+        <div class="film-card">
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 200px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white;">
+                🎬
+            </div>
+            <div class="film-info">
+                <a href="{{ url_for('film_detail', film_id=film.id) }}" class="film-title">{{ film.title }}</a>
+                <div class="film-meta">{{ film.release_year }} • {{ film.genre }} • {{ film.duration }} мин</div>
+                <div class="film-rating">
+                    ★ {{ film.rating }}
+                    <span style="color: #94a3b8; font-size: 0.875rem;">({{ film.visible_reviews_count() }})</span>
+                </div>
+                <div style="margin-top: 0.5rem;">
+                    <a href="{{ url_for('film_detail', film_id=film.id) }}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if recent_reviews %}
+<div class="card">
+    <h2 style="color: #06b6d4; margin-bottom: 1.5rem;">💬 Последние отзывы</h2>
+    <div style="background: rgba(0, 0, 0, 0.2); border-radius: 0.5rem; padding: 1rem;">
+        {% for review in recent_reviews %}
+        <div style="padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <div>
+                    <strong style="color: white;">{{ review.username }}</strong>
+                    <span style="color: #94a3b8; font-size: 0.875rem;"> о фильме</span>
+                    <a href="{{ url_for('film_detail', film_id=review.Review.film_id) }}" style="color: #60a5fa; text-decoration: none;">{{ review.title }}</a>
+                </div>
+                <div class="film-rating" style="font-size: 0.875rem;">★ {{ "%.1f"|format(review.Review.rating) }}</div>
+            </div>
+            <div style="color: #cbd5e0; font-style: italic;">"{{ review.Review.content[:150] }}{% if review.Review.content|length > 150 %}...{% endif %}"</div>
+            <div style="color: #94a3b8; font-size: 0.75rem; margin-top: 0.5rem;">
+                {{ review.Review.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2 style="color: #10b981; margin-bottom: 1rem;">🎯 Почему FilmHub?</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📚</div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Богатая коллекция</h3>
+            <p style="color: #94a3b8;">Тысячи фильмов различных жанров и годов выпуска</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🤝</div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Сообщество</h3>
+            <p style="color: #94a3b8;">Общайтесь с другими ценителями кино, делитесь мнениями</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⭐</div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Честные рейтинги</h3>
+            <p style="color: #94a3b8;">Рейтинги формируются на основе оценок реальных пользователей</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🎁</div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Бесплатно</h3>
+            <p style="color: #94a3b8;">Все функции доступны совершенно бесплатно</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

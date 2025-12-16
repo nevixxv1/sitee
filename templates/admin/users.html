@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Управление пользователями{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="color: #3b82f6;">👥 Управление пользователями</h1>
+        <a href="{{ url_for('admin_user_add') }}" class="btn" style="background: #10b981;">
+            + Добавить пользователя
+        </a>
+    </div>
+
+    <div style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+        <form method="get" action="{{ url_for('admin_users') }}" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Поиск</label>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по имени или email..." 
+                       style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3); 
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Роль</label>
+                <select name="role" style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3);
+                        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                    <option value="">Все роли</option>
+                    <option value="admin" {% if role_filter == "admin" %}selected{% endif %}>Администратор</option>
+                    <option value="moderator" {% if role_filter == "moderator" %}selected{% endif %}>Модератор</option>
+                    <option value="user" {% if role_filter == "user" %}selected{% endif %}>Пользователь</option>
+                    <option value="guest" {% if role_filter == "guest" %}selected{% endif %}>Гость</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Статус</label>
+                <select name="status" style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3);
+                        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                    <option value="">Все</option>
+                    <option value="active" {% if status_filter == "active" %}selected{% endif %}>Активные</option>
+                    <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>Неактивные</option>
+                    <option value="banned" {% if status_filter == "banned" %}selected{% endif %}>Заблокированные</option>
+                </select>
+            </div>
+
+            <div style="align-self: end;">
+                <button type="submit" class="btn" style="width: 100%; background: #3b82f6;">
+                    🔍 Применить
+                </button>
+            </div>
+        </form>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+            <a href="{{ url_for('admin_users') }}?role=admin"
+               class="btn" style="background: rgba(220, 38, 38, 0.1); border: 1px solid rgba(220, 38, 38, 0.3); padding: 0.5rem 1rem;">
+                Админы ({{ admin_count }})
+            </a>
+            <a href="{{ url_for('admin_users') }}?role=moderator"
+               class="btn" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 0.5rem 1rem;">
+                Модераторы ({{ moderator_count }})
+            </a>
+            <a href="{{ url_for('admin_users') }}?status=inactive"
+               class="btn" style="background: rgba(100, 116, 139, 0.1); border: 1px solid rgba(100, 116, 139, 0.3); padding: 0.5rem 1rem;">
+                Неактивные ({{ inactive_count }})
+            </a>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(59, 130, 246, 0.1);">
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">ID</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Пользователь</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Email</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Роль</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Статус</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Регистрация</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users.items %}
+                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <td style="padding: 1rem; color: #94a3b8;">#{{ user.id }}</td>
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(59, 130, 246, 0.2);
+                                      display: flex; align-items: center; justify-content: center; font-weight: 500;">
+                                {{ user.username[:1].upper() }}
+                            </div>
+                            <div>
+                                <div style="font-weight: 500; color: #e2e8f0;">{{ user.username }}</div>
+                                <div style="font-size: 0.875rem; color: #94a3b8;">
+                                    {% if user.films.count() > 0 %}
+                                    🎬 {{ user.films.count() }} фильмов
+                                    {% endif %}
+                                    {% if user.reviews.count() > 0 %}
+                                    💬 {{ user.reviews.count() }} отзывов
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 1rem; color: #e2e8f0;">{{ user.email }}</td>
+                    <td style="padding: 1rem;">
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
+                              background: {% if user.role == 'admin' %}#dc2626
+                                         {% elif user.role == 'moderator' %}#f59e0b
+                                         {% elif user.role == 'user' %}#10b981
+                                         {% else %}#64748b{% endif %}; color: white;">
+                            {{ user.role }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem;">
+                        {% if user.is_active %}
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
+                              background: #10b981; color: white;">
+                            Активен
+                        </span>
+                        {% else %}
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
+                              background: #ef4444; color: white;">
+                            Заблокирован
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem; color: #94a3b8;">
+                        {{ user.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('admin_user_edit', user_id=user.id) }}"
+                               class="btn" style="padding: 0.25rem 0.5rem; background: #3b82f6; font-size: 0.875rem;">
+                                ✏️
+                            </a>
+                            <form method="post" action="{{ url_for('admin_user_toggle_status', user_id=user.id) }}"
+                                  style="display: inline;">
+                                <button type="submit" class="btn" style="padding: 0.25rem 0.5rem;
+                                        background: {% if user.is_active %}#f59e0b{% else %}#10b981{% endif %};
+                                        font-size: 0.875rem;">
+                                    {% if user.is_active %}🚫{% else %}✅{% endif %}
+                                </button>
+                            </form>
+                            {% if user.id != current_user.id %}
+                            <form method="post" action="{{ url_for('admin_user_delete', user_id=user.id) }}"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('Удалить пользователя {{ user.username }}? Это действие нельзя отменить.');">
+                                <button type="submit" class="btn" style="padding: 0.25rem 0.5rem; background: #ef4444; font-size: 0.875rem;">
+                                    🗑️
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="padding: 2rem; text-align: center; color: #94a3b8;">
+                        Пользователи не найдены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if users.pages > 1 %}
+    <div style="display: flex; justify-content: center; margin-top: 2rem;">
+        <div style="display: flex; gap: 0.5rem;">
+            {% if users.has_prev %}
+            <a href="{{ url_for('admin_users', page=users.prev_num, q=search_query, role=role_filter, status=status_filter) }}"
+               class="btn" style="padding: 0.5rem 1rem;">
+                ←
+            </a>
+            {% endif %}
+
+            {% for page_num in users.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == users.page %}
+                    <span class="btn" style="padding: 0.5rem 1rem; background: #3b82f6;">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('admin_users', page=page_num, q=search_query, role=role_filter, status=status_filter) }}"
+                       class="btn" style="padding: 0.5rem 1rem;">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span style="padding: 0.5rem 1rem;">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if users.has_next %}
+            <a href="{{ url_for('admin_users', page=users.next_num, q=search_query, role=role_filter, status=status_filter) }}"
+               class="btn" style="padding: 0.5rem 1rem;">
+                →
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1.5rem; margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem; color: #94a3b8;">Экспорт данных</h3>
+        <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('admin_export_users', format='csv') }}" class="btn" style="background: #10b981;">
+                📥 Экспорт в CSV
+            </a>
+            <a href="{{ url_for('admin_export_users', format='json') }}" class="btn" style="background: #f59e0b;">
+                📥 Экспорт в JSON
+            </a>
+            <button onclick="printUserTable()" class="btn" style="background: #3b82f6;">
+                🖨️ Печать
+            </button>
+        </div>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 1.5rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn" style="margin-right: 1rem;">
+        ← Назад в админ-панель
+    </a>
+    <a href="{{ url_for('admin_user_add') }}" class="btn" style="background: #10b981;">
+        + Создать нового пользователя
+    </a>
+</div>
+
+<script>
+function printUserTable() {
+    const printContent = document.querySelector('.card').innerHTML;
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Список пользователей - FilmHub</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 2rem; }
+                table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+                th, td { border: 1px solid #ddd; padding: 0.75rem; text-align: left; }
+                th { background-color: #f3f4f6; font-weight: bold; }
+                tr:nth-child(even) { background-color: #f9fafb; }
+                .header { text-align: center; margin-bottom: 2rem; }
+                .timestamp { color: #6b7280; font-size: 0.875rem; margin-top: 2rem; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>Список пользователей - FilmHub</h1>
+                <p>Дата экспорта: ${new Date().toLocaleDateString('ru-RU')}</p>
+            </div>
+            ${printContent}
+            <div class="timestamp">
+                Сгенерировано: ${new Date().toLocaleString('ru-RU')}
+            </div>
+        </body>
+        </html>
+    `;
+
+    window.print();
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+</script>
+{% endblock %}

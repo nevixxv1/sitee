@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Настройки системы{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #ef4444; margin-bottom: 2rem;">⚙️ Настройки системы</h1>
+
+    <!-- Основные настройки -->
+    <form method="post" style="max-width: 600px; margin: 0 auto;">
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #3b82f6; margin-bottom: 1rem;">🔧 Основные настройки</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Название сайта</label>
+                <input type="text" name="site_name" value="FilmHub" 
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3); 
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Описание сайта</label>
+                <textarea name="site_description" rows="3" 
+                         style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3); 
+                                border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white; resize: vertical;">
+Кинотека для настоящих ценителей кино</textarea>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Количество элементов на странице</label>
+                <input type="number" name="items_per_page" value="10" min="5" max="100" 
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3); 
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+        </div>
+
+        <!-- Настройки безопасности -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #ef4444; margin-bottom: 1rem;">🔒 Настройки безопасности</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="require_email_verification" checked style="width: 1rem; height: 1rem;">
+                    Требовать подтверждение email при регистрации
+                </label>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="allow_registration" checked style="width: 1rem; height: 1rem;">
+                    Разрешить регистрацию новых пользователей
+                </label>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="auto_approve_films" style="width: 1rem; height: 1rem;">
+                    Автоматически одобрять фильмы от модераторов
+                </label>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Максимальное количество попыток входа</label>
+                <input type="number" name="max_login_attempts" value="5" min="1" max="20" 
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3); 
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+        </div>
+
+        <!-- Настройки уведомлений -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #10b981; margin-bottom: 1rem;">🔔 Настройки уведомлений</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="notify_new_user" checked style="width: 1rem; height: 1rem;">
+                    Уведомлять о новых пользователях
+                </label>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="notify_new_film" checked style="width: 1rem; height: 1rem;">
+                    Уведомлять о новых фильмах
+                </label>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="notify_new_review" style="width: 1rem; height: 1rem;">
+                    Уведомлять о новых отзывах
+                </label>
+            </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn" style="background: #10b981; flex: 1;">
+                💾 Сохранить настройки
+            </button>
+            <button type="reset" class="btn" style="background: #64748b; flex: 1;">
+                ↩️ Сбросить
+            </button>
+        </div>
+    </form>
+
+    <!-- Опасная зона -->
+    <div style="border-top: 1px solid rgba(239, 68, 68, 0.3); padding-top: 2rem; margin-top: 2rem;">
+        <h3 style="color: #ef4444; margin-bottom: 1rem;">☢️ Опасная зона</h3>
+        <p style="color: #94a3b8; margin-bottom: 1.5rem;">
+            Эти действия могут привести к потере данных. Выполняйте их с осторожностью.
+        </p>
+
+        <div style="display: flex; gap: 1rem;">
+            <button onclick="if(confirm('Очистить все логи системы?')) { location.href='#'; }" 
+                    class="btn" style="background: #f59e0b;">
+                🗑️ Очистить логи
+            </button>
+            <button onclick="if(confirm('Очистить кэш системы?')) { location.href='#'; }" 
+                    class="btn" style="background: #8b5cf6;">
+                🧹 Очистить кэш
+            </button>
+            <button onclick="if(confirm('Сбросить все настройки к значениям по умолчанию?')) { location.href='#'; }" 
+                    class="btn" style="background: #ef4444;">
+                🔄 Сбросить настройки
+            </button>
+        </div>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 1.5rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">
+        ← Назад в админ-панель
+    </a>
+</div>
+{% endblock %}

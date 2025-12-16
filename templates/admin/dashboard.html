@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #ef4444; margin-bottom: 2rem;">👑 Панель администратора</h1>
+
+    <!-- Быстрая статистика -->
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Пользователей</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_films }}</div>
+            <div class="stat-label">Фильмов</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_reviews }}</div>
+            <div class="stat-label">Отзывов</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_films }}</div>
+            <div class="stat-label">Ожидают одобрения</div>
+        </div>
+    </div>
+
+    <!-- Быстрые ссылки -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+        <a href="{{ url_for('admin_users') }}" class="btn" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">👥</div>
+            <h3>Управление пользователями</h3>
+            <p style="color: #94a3b8; font-size: 0.875rem;">
+                {{ admin_count }} админов, {{ moderator_count }} модераторов
+            </p>
+        </a>
+
+        <a href="{{ url_for('admin_films') }}" class="btn" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">🎬</div>
+            <h3>Управление фильмами</h3>
+            <p style="color: #94a3b8; font-size: 0.875rem;">
+                {{ total_films }} фильмов, {{ pending_films }} ожидают
+            </p>
+        </a>
+
+        <a href="{{ url_for('admin_detailed_statistics') }}" class="btn" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">📊</div>
+            <h3>Детальная статистика</h3>
+            <p style="color: #94a3b8; font-size: 0.875rem;">
+                Подробная аналитика системы
+            </p>
+        </a>
+
+        <a href="{{ url_for('admin_reviews') }}" class="btn" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 2rem; margin-bottom: 1rem;">💬</div>
+            <h3>Управление отзывами</h3>
+            <p style="color: #94a3b8; font-size: 0.875rem;">
+                {{ total_reviews }} отзывов, {{ hidden_reviews }} скрытых
+            </p>
+        </a>
+    </div>
+
+    <!-- Последние действия -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <div>
+            <h3 style="color: #3b82f6; margin-bottom: 1rem;">🆕 Последние пользователи</h3>
+            <div style="background: rgba(0, 0, 0, 0.2); border-radius: 0.5rem; overflow: hidden;">
+                {% for user in recent_users %}
+                <div style="padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ user.username }}</strong>
+                            <div style="color: #94a3b8; font-size: 0.875rem;">{{ user.email }}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="color: #94a3b8; font-size: 0.875rem;">{{ user.created_at.strftime('%d.%m.%Y') }}</span>
+                            <div>
+                                <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 9999px;
+                                      background: {% if user.role == 'admin' %}#ef4444{% elif user.role == 'moderator' %}#f59e0b{% else %}#3b82f6{% endif %};">
+                                    {{ user.role }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <h3 style="color: #10b981; margin-bottom: 1rem;">🎬 Последние фильмы</h3>
+            <div style="background: rgba(0, 0, 0, 0.2); border-radius: 0.5rem; overflow: hidden;">
+                {% for film in recent_films %}
+                <div style="padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ film.title }}</strong>
+                            <div style="color: #94a3b8; font-size: 0.875rem;">
+                                {{ film.genre }} • {{ film.release_year }}
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="color: #fbbf24;">★</span>
+                                <span>{{ film.rating }}</span>
+                            </div>
+                            <div style="color: #94a3b8; font-size: 0.875rem;">
+                                {{ film.created_at.strftime('%d.%m.%Y') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}

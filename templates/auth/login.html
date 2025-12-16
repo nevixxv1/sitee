@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 0 auto;">
+    <h1 style="color: #3b82f6; margin-bottom: 1.5rem; text-align: center;">🔐 Вход в систему</h1>
+    
+    <form method="post">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autofocus>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        
+        <div class="form-group" style="text-align: center; margin-top: 2rem;">
+            <button type="submit" class="btn" style="width: 100%;">Войти</button>
+        </div>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1.5rem; color: #94a3b8;">
+        Нет аккаунта? <a href="{{ url_for('register') }}" style="color: #60a5fa;">Зарегистрируйтесь</a>
+    </div>
+</div>
+{% endblock %}

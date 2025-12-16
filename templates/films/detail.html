@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}{{ film.title }} - FilmHub{% endblock %}
+
+{% block content %}
+<div class="film-detail">
+    <!-- Заголовок и основная информация -->
+    <div class="film-header">
+        <div class="film-poster">
+            <img src="{{ get_poster_url(film) }}" alt="{{ film.title }}" class="poster-img">
+        </div>
+        <div class="card" style="margin-top: 2rem;">
+    <h3 style="color: #e2e8f0; margin-bottom: 1rem;">⚡ Действия с фильмом</h3>
+
+    <div class="btn-group">
+        {% if current_user.is_authenticated %}
+            <!-- Кнопка избранного -->
+            {% if current_user.has_favorite_film(film.id) %}
+                <form action="{{ url_for('remove_favorite_film', film_id=film.id) }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <span>★</span> Убрать из избранного
+                    </button>
+                </form>
+            {% else %}
+                <form action="{{ url_for('add_favorite_film', film_id=film.id) }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-success">
+                        <span>☆</span> В избранное
+                    </button>
+                </form>
+            {% endif %}
+
+            <!-- Кнопка отзыва -->
+            {% if not current_user.has_review_for_film(film.id) %}
+                <a href="{{ url_for('review_add', film_id=film.id) }}" class="btn btn-primary">
+                    <span>✍️</span> Написать отзыв
+                </a>
+            {% else %}
+                <a href="{{ url_for('my_reviews') }}" class="btn btn-secondary">
+                    <span>📝</span> Мой отзыв
+                </a>
+            {% endif %}
+
+            <!-- Кнопки для модераторов и админов -->
+            {% if current_user.can_edit_film(film) %}
+                <a href="{{ url_for('film_edit', film_id=film.id) }}" class="btn btn-warning btn-sm"style="position: absolute; top: 1rem; right: 1rem; z-index: 10;"> ✏️
+                </a>
+            {% endif %}
+                {% if not film.is_approved %}
+                    <span class="btn btn-info" style="cursor: default;">
+                        <span>⏳</span> На модерации
+                    </span>
+            {% endif %}
+
+            <!-- Кнопка удаления для модераторов -->
+            {% if current_user.is_moderator() %}
+                <button type="button" class="btn btn-danger"
+                        onclick="if(confirm('Удалить фильм \"{{ film.title }}\"? Это действие нельзя отменить.')) {
+                            document.getElementById('delete-form').submit();
+                        }">
+                    <span>🗑️</span> Удалить
+                </button>
+            {% endif %}
+
+            <!-- Форма для удаления (скрытая) -->
+            {% if current_user.is_moderator() %}
+                <form id="delete-form" action="{{ url_for('film_delete', film_id=film.id) }}"
+                      method="POST" style="display: none;"></form>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">
+                <span>🔐</span> Войдите, чтобы взаимодействовать
+            </a>
+        {% endif %}
+    </div>
+</div>
+    </div>
+</div>
+</div>
+
+<!-- Описание фильма -->
+<div class="film-description">
+    <h2>Описание</h2>
+    <p>{{ film.description }}</p>
+</div>
+
+<!-- Отзывы -->
+<div class="film-reviews">
+    <h2>Отзывы ({{ reviews|length }})</h2>
+
+    {% if reviews %}
+    <div class="reviews-list">
+        {% for review, username, role in reviews %}
+        <div class="review-card {% if not review.is_visible %}review-hidden{% endif %}">
+            <div class="review-header">
+                <div class="review-author">
+                    <strong>{{ username }}</strong>
+                    {% if role == 'admin' %}
+                    <span class="badge badge-admin">👑 Админ</span>
+                    {% elif role == 'moderator' %}
+                    <span class="badge badge-moderator">🛡️ Модератор</span>
+                    {% endif %}
+                </div>
+                <div class="review-rating">
+                    <span class="stars">★</span>
+                    <span class="rating-value">{{ review.rating }}</span>
+                </div>
+                <div class="review-date">
+                    {{ review.created_at.strftime('%d.%m.%Y %H:%M') }}
+                </div>
+            </div>
+
+            <div class="review-content">
+                <p>{{ review.content }}</p>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            {% if current_user.is_authenticated %}
+            <div class="review-actions">
+                {% if current_user.id == review.user_id %}
+                <a href="{{ url_for('review_edit', review_id=review.id) }}" class="btn btn-sm">
+                    ✏️ Редактировать
+                </a>
+                <form action="{{ url_for('review_delete', review_id=review.id) }}" method="POST"
+                      style="display: inline;"
+                      onsubmit="return confirm('Вы уверены, что хотите удалить этот отзыв?');">
+                    <button type="submit" class="btn btn-sm btn-danger">
+                        🗑️ Удалить
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if current_user.is_authenticated and current_user.is_moderator() %}
+                <form action="{{ url_for('review_edit', review_id=review.id) }}" method="POST"
+                      style="display: inline;">
+                    <button type="submit" class="btn btn-sm {% if review.is_visible %}btn-warning{% else %}btn-success{% endif %}">
+                        {% if review.is_visible %}👁️ Скрыть{% else %}👁️ Показать{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if current_user.is_authenticated and current_user.is_moderator() %}
+            <form action="{{ url_for('review_toggle_visibility', review_id=review.id) }}" method="POST"
+                  style="display: inline;">
+                <button type="submit" class="btn btn-sm {% if review.is_visible %}btn-warning{% else %}btn-success{% endif %}">
+                    {% if review.is_visible %}👁️ Скрыть{% else %}👁️ Показать{% endif %}
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if not review.is_visible %}
+        <div class="review-hidden-notice">
+            ⚠️ Этот отзыв скрыт модератором
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="no-reviews">
+    <p>Пока нет отзывов на этот фильм. Будьте первым!</p>
+</div>
+{% endif %}
+</div>
+</div>
+
+<style>
+    .film-detail {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .film-header {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 2rem;
+        border-radius: 1rem;
+    }
+
+    .film-poster .poster-img {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .film-info h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #fff;
+    }
+
+    .rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stars {
+        color: #fbbf24;
+        font-size: 1.5rem;
+    }
+
+    .rating-value {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .rating-count {
+        color: #94a3b8;
+        font-size: 1rem;
+    }
+
+    .details p {
+        margin-bottom: 0.5rem;
+        color: #cbd5e1;
+    }
+
+    .film-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #64748b;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    .film-description {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .film-description h2 {
+        color: #fff;
+        margin-bottom: 1rem;
+    }
+
+    .film-description p {
+        color: #cbd5e1;
+        line-height: 1.6;
+        font-size: 1.1rem;
+    }
+
+    .film-reviews h2 {
+        color: #fff;
+        margin-bottom: 1.5rem;
+    }
+
+    .reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .review-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        border-left: 4px solid #3b82f6;
+    }
+
+    .review-hidden {
+        border-left: 4px solid #f59e0b;
+        opacity: 0.7;
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .review-author {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-admin {
+        background: #8b5cf6;
+        color: white;
+    }
+
+    .badge-moderator {
+        background: #06b6d4;
+        color: white;
+    }
+
+    .review-content p {
+        color: #e2e8f0;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    .review-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .review-hidden-notice {
+        background: rgba(245, 158, 11, 0.1);
+        color: #fbbf24;
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    .no-reviews {
+        text-align: center;
+        padding: 3rem;
+        color: #94a3b8;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .film-header {
+            grid-template-columns: 1fr;
+        }
+
+        .film-poster .poster-img {
+            height: 300px;
+        }
+
+        .film-info h1 {
+            font-size: 2rem;
+        }
+
+        .review-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}

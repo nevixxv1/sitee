@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать {{ film.title }} - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #3b82f6; margin-bottom: 2rem;">✏️ Редактировать фильм: {{ film.title }}</h1>
+
+    <form method="post" enctype="multipart/form-data" style="max-width: 600px; margin: 0 auto;">
+        <!-- Показываем текущий постер -->
+        <div style="margin-bottom: 2rem; text-align: center;">
+            <h3 style="color: #8b5cf6; margin-bottom: 1rem;">Текущий постер:</h3>
+            <div style="width: 200px; height: 300px; margin: 0 auto; overflow: hidden; border-radius: 0.5rem;">
+                <img src="{{ get_poster_url(film) }}" alt="{{ film.title }}"
+                     style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+        </div>
+
+        <!-- Основная информация (аналогично add.html, но с заполненными полями) -->
+        <!-- ... поля title, description, release_year и т.д. ... -->
+
+        <!-- Выбор способа загрузки постера -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #8b5cf6; margin-bottom: 1rem;">🖼️ Изменить постер</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; gap: 2rem; margin-bottom: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                        <input type="radio" name="poster_type" value="url"
+                               {% if film.poster_type == 'url' %}checked{% endif %} onchange="togglePosterType()">
+                        Использовать внешнюю ссылку
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                        <input type="radio" name="poster_type" value="upload"
+                               {% if film.poster_type == 'upload' %}checked{% endif %} onchange="togglePosterType()">
+                        Загрузить файл
+                    </label>
+                </div>
+            </div>
+
+            <!-- Поле для ссылки -->
+            <div id="url-field" style="margin-bottom: 1.5rem; {% if film.poster_type == 'upload' %}display: none;{% endif %}">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Ссылка на постер</label>
+                <input type="url" name="poster_url" value="{{ film.poster_url or '' }}"
+                       placeholder="https://example.com/poster.jpg"
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+
+            <!-- Поле для загрузки файла -->
+            <div id="upload-field" style="margin-bottom: 1.5rem; {% if film.poster_type == 'url' %}display: none;{% endif %}">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Загрузить новый файл</label>
+                <input type="file" name="poster_file" accept=".jpg,.jpeg,.png,.gif,.webp"
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                {% if film.poster_filename %}
+                <div style="font-size: 0.875rem; color: #94a3b8; margin-top: 0.5rem;">
+                    Текущий файл: {{ film.poster_filename }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Поле для удаления текущего постера -->
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                    <input type="checkbox" name="remove_poster" value="1">
+                    Удалить текущий постер (использовать стандартный)
+                </label>
+            </div>
+        </div>
+
+        <!-- Кнопки отправки -->
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn" style="background: #3b82f6; flex: 1;">
+                💾 Сохранить изменения
+            </button>
+            <a href="{{ url_for('film_detail', film_id=film.id) }}" class="btn" style="background: #64748b; flex: 1;">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Скрипт аналогичный add.html
+function togglePosterType() {
+    const urlField = document.getElementById('url-field');
+    const uploadField = document.getElementById('upload-field');
+    const urlRadio = document.querySelector('input[name="poster_type"][value="url"]');
+
+    if (urlRadio.checked) {
+        urlField.style.display = 'block';
+        uploadField.style.display = 'none';
+    } else {
+        urlField.style.display = 'none';
+        uploadField.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Управление отзывами{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #f59e0b; margin-bottom: 2rem;">💬 Управление отзывами</h1>
+
+    <div style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+        <form method="get" action="{{ url_for('admin_reviews') }}" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Статус</label>
+                <select name="status" style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3); 
+                        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                    <option value="all" {% if status == "all" %}selected{% endif %}>Все отзывы</option>
+                    <option value="visible" {% if status == "visible" %}selected{% endif %}>Видимые</option>
+                    <option value="hidden" {% if status == "hidden" %}selected{% endif %}>Скрытые</option>
+                </select>
+            </div>
+
+            <div style="align-self: end;">
+                <button type="submit" class="btn" style="width: 100%; background: #f59e0b;">
+                    🔍 Применить
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(245, 158, 11, 0.1);">
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">ID</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Отзыв</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Фильм</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Пользователь</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Рейтинг</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Статус</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Дата</th>
+                    <th style="padding: 1rem; text-align: left; color: #94a3b8;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews.items %}
+                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <td style="padding: 1rem; color: #94a3b8;">#{{ review[0].id }}</td>
+                    <td style="padding: 1rem;">
+                        <div style="max-width: 300px;">
+                            <div style="color: #e2e8f0; margin-bottom: 0.5rem;">{{ review[0].content[:100] }}...</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">
+                                {{ review[0].created_at.strftime('%d.%m.%Y %H:%M') }}
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="color: #60a5fa; font-weight: 500;">{{ review.title }}</div>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="color: #e2e8f0; font-weight: 500;">{{ review.username }}</div>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.25rem;">
+                            <span style="color: #fbbf24;">★</span>
+                            <span style="color: #fbbf24; font-weight: 500;">{{ review[0].rating }}</span>
+                        </div>
+                    </td>
+                    <td style="padding: 1rem;">
+                        {% if review[0].is_visible %}
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
+                              background: #10b981; color: white;">
+                            Видимый
+                        </span>
+                        {% else %}
+                        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;
+                              background: #ef4444; color: white;">
+                            Скрытый
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem; color: #94a3b8;">
+                        {{ review[0].created_at.strftime('%d.%m.%Y') }}
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('film_detail', film_id=review[0].film_id) }}"
+                               class="btn" style="padding: 0.25rem 0.5rem; background: #3b82f6; font-size: 0.875rem;">
+                                👁️
+                            </a>
+                            <form method="post" action="{{ url_for('review_toggle_visibility', review_id=review[0].id) }}"
+                                  style="display: inline;">
+                                <button type="submit" class="btn" style="padding: 0.25rem 0.5rem;
+                                        background: {% if review[0].is_visible %}#f59e0b{% else %}#10b981{% endif %};
+                                        font-size: 0.875rem;">
+                                    {% if review[0].is_visible %}🚫{% else %}✅{% endif %}
+                                </button>
+                            </form>
+                            <form method="post" action="{{ url_for('review_delete', review_id=review[0].id) }}"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('Удалить этот отзыв?');">
+                                <button type="submit" class="btn" style="padding: 0.25rem 0.5rem; background: #ef4444; font-size: 0.875rem;">
+                                    🗑️
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="padding: 2rem; text-align: center; color: #94a3b8;">
+                        Отзывы не найдены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if reviews.pages > 1 %}
+    <div style="display: flex; justify-content: center; margin-top: 2rem;">
+        <div style="display: flex; gap: 0.5rem;">
+            {% if reviews.has_prev %}
+            <a href="{{ url_for('admin_reviews', page=reviews.prev_num, status=status) }}"
+               class="btn" style="padding: 0.5rem 1rem;">←</a>
+            {% endif %}
+
+            {% for page_num in reviews.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == reviews.page %}
+                    <span class="btn" style="padding: 0.5rem 1rem; background: #f59e0b;">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('admin_reviews', page=page_num, status=status) }}"
+                       class="btn" style="padding: 0.5rem 1rem;">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span style="padding: 0.5rem 1rem;">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if reviews.has_next %}
+            <a href="{{ url_for('admin_reviews', page=reviews.next_num, status=status) }}"
+               class="btn" style="padding: 0.5rem 1rem;">→</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div style="text-align: center; margin-top: 1.5rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">
+        ← Назад в админ-панель
+    </a>
+</div>
+{% endblock %}

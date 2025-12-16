@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Ошибка сервера - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <h1 style="font-size: 8rem; color: #f59e0b; margin-bottom: 1rem;">500</h1>
+    <h2 style="color: #cbd5e0; margin-bottom: 1.5rem; font-size: 2rem;">Внутренняя ошибка сервера</h2>
+    <p style="color: #94a3b8; margin-bottom: 2rem; font-size: 1.125rem;">
+        Произошла внутренняя ошибка сервера. Пожалуйста, попробуйте позже.
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('index') }}" class="btn" style="font-size: 1.125rem; padding: 0.75rem 1.5rem;">
+            🏠 На главную
+        </a>
+        <button onclick="window.location.reload()" class="btn" style="font-size: 1.125rem; padding: 0.75rem 1.5rem; background: #3b82f6;">
+            🔄 Обновить страницу
+        </button>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать отзыв{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #10b981; margin-bottom: 2rem;">✏️ Редактировать отзыв</h1>
+
+    <form method="post">
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Ваша оценка *</label>
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                {% for i in range(1, 11) %}
+                <label style="display: flex; flex-direction: column; align-items: center; cursor: pointer;">
+                    <input type="radio" name="rating" value="{{ i }}" required
+                           style="display: none;" {% if review.rating|int == i %}checked{% endif %}>
+                    <div style="width: 40px; height: 40px; border-radius: 50%;
+                              display: flex; align-items: center; justify-content: center;
+                              font-weight: 600; margin-bottom: 0.25rem;
+                              {% if review.rating|int == i %}background: #10b981; color: white;
+                              {% else %}background: rgba(16, 185, 129, 0.1); color: #10b981;{% endif %}">
+                        {{ i }}
+                    </div>
+                    <span style="font-size: 0.75rem; color: #64748b;">{{ i }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Текст отзыва *</label>
+            <textarea name="content" rows="8" required
+                     style="width: 100%; padding: 1rem; background: rgba(0, 0, 0, 0.3);
+                            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem;
+                            color: white; resize: vertical; font-family: inherit;">{{ review.content }}</textarea>
+            <div style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                От 10 до 2000 символов
+            </div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                <input type="checkbox" name="is_visible" {% if review.is_visible %}checked{% endif %}
+                       style="width: 1rem; height: 1rem;">
+                Сделать отзыв видимым для других пользователей
+            </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn" style="background: #10b981; flex: 1;">
+                💾 Сохранить изменения
+            </button>
+            <a href="{{ url_for('film_detail', film_id=review.film.id) }}" class="btn" style="background: #64748b; flex: 1;">
+                ↩️ Отмена
+            </a>
+            <form action="{{ url_for('review_delete', review_id=review.id) }}" method="POST"
+            style="flex: 1;"
+            onsubmit="return confirm('Вы уверены, что хотите удалить этот отзыв?');">
+            <button type="submit" class="btn" style="background: #ef4444; width: 100%;">
+                🗑️ Удалить отзыв
+            </button>
+            </form>
+        </div>
+    </form>
+
+    <!-- Информация о фильме -->
+    <div style="background: rgba(16, 185, 129, 0.1); padding: 1.5rem; border-radius: 0.5rem; margin-top: 2rem;">
+        <h3 style="color: #10b981; margin-bottom: 1rem;">🎬 Фильм: {{ review.film.title }}</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Год выпуска</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ review.film.release_year }}</div>
+            </div>
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Режиссер</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ review.film.director }}</div>
+            </div>
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Жанр</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ review.film.genre }}</div>
+            </div>
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Рейтинг фильма</div>
+                <div style="color: #e2e8f0; font-weight: 500; display: flex; align-items: center; gap: 0.25rem;">
+                    <span style="color: #fbbf24;">★</span>
+                    {{ review.film.rating }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2rem;
+    border-radius: 1rem;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    text-align: center;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

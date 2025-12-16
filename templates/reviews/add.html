@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить отзыв - {{ film.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #3b82f6; margin-bottom: 2rem;">✍️ Добавить отзыв на "{{ film.title }}"</h1>
+
+    <form method="post">
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Ваша оценка *</label>
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                {% for i in range(1, 11) %}
+                <label style="display: flex; flex-direction: column; align-items: center; cursor: pointer;">
+                    <input type="radio" name="rating" value="{{ i }}" required
+                           style="display: none;" {% if loop.index == 5 %}checked{% endif %}>
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(59, 130, 246, 0.1);
+                              display: flex; align-items: center; justify-content: center;
+                              font-weight: 600; color: #3b82f6; margin-bottom: 0.25rem;">
+                        {{ i }}
+                    </div>
+                    <span style="font-size: 0.75rem; color: #64748b;">{{ i }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Текст отзыва *</label>
+            <textarea name="content" rows="8" required
+                     placeholder="Напишите ваш отзыв здесь (от 10 до 2000 символов)..."
+                     style="width: 100%; padding: 1rem; background: rgba(0, 0, 0, 0.3);
+                            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.5rem;
+                            color: white; resize: vertical; font-family: inherit;"></textarea>
+            <div style="color: #64748b; font-size: 0.875rem; margin-top: 0.5rem;">
+                От 10 до 2000 символов
+            </div>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                <input type="checkbox" name="is_visible" checked style="width: 1rem; height: 1rem;">
+                Сделать отзыв видимым для других пользователей
+            </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn" style="background: #3b82f6; flex: 1;">
+                📝 Опубликовать отзыв
+            </button>
+            <a href="{{ url_for('film_detail', film_id=film.id) }}" class="btn" style="background: #64748b; flex: 1;">
+                ↩️ Отмена
+            </a>
+        </div>
+    </form>
+
+    <!-- Информация о фильме -->
+    <div style="background: rgba(59, 130, 246, 0.1); padding: 1.5rem; border-radius: 0.5rem; margin-top: 2rem;">
+        <h3 style="color: #3b82f6; margin-bottom: 1rem;">🎬 О фильме</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Название</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ film.title }}</div>
+            </div>
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Год выпуска</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ film.release_year }}</div>
+            </div>
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Режиссер</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ film.director }}</div>
+            </div>
+            <div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">Жанр</div>
+                <div style="color: #e2e8f0; font-weight: 500;">{{ film.genre }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2rem;
+    border-radius: 1rem;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    text-align: center;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

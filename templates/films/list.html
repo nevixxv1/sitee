@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Фильмы - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #60a5fa; margin-bottom: 1.5rem;">🎥 Каталог фильмов</h1>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <form method="get" action="{{ url_for('film_list') }}" class="search-form" style="flex: 1;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск фильмов, режиссеров...">
+            <button type="submit" class="btn">🔍 Найти</button>
+        </form>
+        
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('film_add') }}" class="btn btn-success">➕ Добавить фильм</a>
+    </div>
+
+
+{% endif %}
+
+    <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;">
+        <div style="flex: 1; min-width: 200px;">
+            <h3 style="color: #94a3b8; margin-bottom: 1rem;">🎭 Фильтр по жанру</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{{ url_for('film_list') }}" style="color: {% if not genre %}#60a5fa{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    Все жанры
+                </a>
+                {% for g in genres %}
+                <a href="{{ url_for('film_list', genre=g) }}" style="color: {% if genre == g %}#60a5fa{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    {{ g }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div style="flex: 1; min-width: 200px;">
+            <h3 style="color: #94a3b8; margin-bottom: 1rem;">📊 Сортировка</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{{ url_for('film_list', sort='rating', order='desc', genre=genre, q=query) }}" 
+                   style="color: {% if sort_by == 'rating' and order == 'desc' %}#f59e0b{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    ★ По рейтингу (убыв.)
+                </a>
+                <a href="{{ url_for('film_list', sort='rating', order='asc', genre=genre, q=query) }}" 
+                   style="color: {% if sort_by == 'rating' and order == 'asc' %}#f59e0b{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    ★ По рейтингу (возр.)
+                </a>
+                <a href="{{ url_for('film_list', sort='title', order='asc', genre=genre, q=query) }}" 
+                   style="color: {% if sort_by == 'title' and order == 'asc' %}#f59e0b{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    🔤 По названию (А-Я)
+                </a>
+                <a href="{{ url_for('film_list', sort='title', order='desc', genre=genre, q=query) }}" 
+                   style="color: {% if sort_by == 'title' and order == 'desc' %}#f59e0b{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    🔤 По названию (Я-А)
+                </a>
+                <a href="{{ url_for('film_list', sort='year', order='desc', genre=genre, q=query) }}" 
+                   style="color: {% if sort_by == 'year' and order == 'desc' %}#f59e0b{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    📅 По году (новые)
+                </a>
+                <a href="{{ url_for('film_list', sort='year', order='asc', genre=genre, q=query) }}" 
+                   style="color: {% if sort_by == 'year' and order == 'asc' %}#f59e0b{% else %}#94a3b8{% endif %}; text-decoration: none; padding: 0.5rem 0;">
+                    📅 По году (старые)
+                </a>
+            </div>
+        </div>
+
+        <div class="film-poster">
+    {% if film.poster_type == 'upload' and film.poster_filename %}
+        <img src="{{ url_for('static', filename='uploads/posters/' + film.poster_filename) }}"
+             alt="{{ film.title }}" style="width: 100%; height: 250px; object-fit: cover;">
+    {% elif film.poster_url %}
+        <img src="{{ film.poster_url }}" alt="{{ film.title }}"
+             style="width: 100%; height: 250px; object-fit: cover;">
+    {% else %}
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    height: 250px; display: flex; align-items: center;
+                    justify-content: center; font-size: 4rem; color: white;">
+            🎬
+        </div>
+    {% endif %}
+</div>
+        <div style="flex: 2; min-width: 300px;">
+            {% if films.items %}
+            <div style="color: #94a3b8; margin-bottom: 1rem;">
+                Найдено фильмов: {{ films.total }}
+            </div>
+            
+            <div class="film-grid">
+                {% for film in films.items %}
+                <div class="film-card">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 250px; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: white;">
+                        🎬
+                    </div>
+                    <div class="film-info">
+                        <a href="{{ url_for('film_detail', film_id=film.id) }}" class="film-title">{{ film.title }}</a>
+                        <div class="film-meta">{{ film.release_year }} • {{ film.genre }} • {{ film.duration }} мин</div>
+                        <div class="film-meta" style="font-style: italic;">{{ film.director }}</div>
+                        <div class="film-rating">
+                            ★ {{ film.rating }}
+                            <span style="color: #94a3b8; font-size: 0.875rem;">({{ film.visible_reviews_count() }})</span>
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                            <a href="{{ url_for('film_detail', film_id=film.id) }}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if films.pages > 1 %}
+            <div class="pagination">
+                {% if films.has_prev %}
+                <a href="{{ url_for('film_list', page=films.prev_num, q=query, genre=genre, sort=sort_by, order=order) }}" class="page-link">
+                    ←
+                </a>
+                {% endif %}
+                
+                {% for page_num in films.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                    {% if page_num %}
+                        {% if page_num == films.page %}
+                        <span class="page-link active">{{ page_num }}</span>
+                        {% else %}
+                        <a href="{{ url_for('film_list', page=page_num, q=query, genre=genre, sort=sort_by, order=order) }}" class="page-link">
+                            {{ page_num }}
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <span class="page-link">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if films.has_next %}
+                <a href="{{ url_for('film_list', page=films.next_num, q=query, genre=genre, sort=sort_by, order=order) }}" class="page-link">
+                    →
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div style="text-align: center; padding: 3rem; color: #94a3b8;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🎬</div>
+                <h3 style="color: white; margin-bottom: 0.5rem;">Фильмы не найдены</h3>
+                <p>Попробуйте изменить критерии поиска</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

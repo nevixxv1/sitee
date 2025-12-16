@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить фильм - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #10b981; margin-bottom: 2rem;">🎬 Добавить новый фильм</h1>
+
+    <form method="post" enctype="multipart/form-data" style="max-width: 600px; margin: 0 auto;">
+        <!-- Основная информация -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #3b82f6; margin-bottom: 1rem;">📝 Основная информация</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Название фильма *</label>
+                <input type="text" name="title" required
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Описание *</label>
+                <textarea name="description" rows="4" required
+                          style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                                 border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white; resize: vertical;"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Год выпуска *</label>
+                    <input type="number" name="release_year" min="1888" max="{{ current_year + 5 }}" required
+                           style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                                  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Продолжительность (мин) *</label>
+                    <input type="number" name="duration" min="1" max="600" required
+                           style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                                  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Режиссер *</label>
+                    <input type="text" name="director" required
+                           style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                                  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Жанр *</label>
+                    <input type="text" name="genre" required
+                           style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                                  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Выбор способа загрузки постера -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: #8b5cf6; margin-bottom: 1rem;">🖼️ Постер фильма</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; gap: 2rem; margin-bottom: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                        <input type="radio" name="poster_type" value="url" checked onchange="togglePosterType()">
+                        Использовать внешнюю ссылку
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; color: #94a3b8;">
+                        <input type="radio" name="poster_type" value="upload" onchange="togglePosterType()">
+                        Загрузить файл
+                    </label>
+                </div>
+            </div>
+
+            <!-- Поле для ссылки -->
+            <div id="url-field" style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Ссылка на постер</label>
+                <input type="url" name="poster_url"
+                       placeholder="https://example.com/poster.jpg"
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.5rem;">
+                    Поддерживаются форматы: .jpg, .png, .gif, .webp
+                </div>
+            </div>
+
+            <!-- Поле для загрузки файла -->
+            <div id="upload-field" style="margin-bottom: 1.5rem; display: none;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Загрузить файл постера</label>
+                <input type="file" name="poster_file" accept=".jpg,.jpeg,.png,.gif,.webp"
+                       style="width: 100%; padding: 0.75rem; background: rgba(0, 0, 0, 0.3);
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.5rem;">
+                    Максимальный размер: 16MB. Поддерживаются: JPG, PNG, GIF, WebP
+                </div>
+            </div>
+
+            <!-- Превью постера -->
+            <div id="poster-preview" style="margin-top: 1.5rem; text-align: center;">
+                <div style="color: #94a3b8; margin-bottom: 0.5rem;">Предпросмотр:</div>
+                <div style="width: 200px; height: 300px; margin: 0 auto; background: rgba(0, 0, 0, 0.3);
+                     border-radius: 0.5rem; overflow: hidden; display: flex; align-items: center;
+                     justify-content: center; color: #64748b;">
+                    Постер появится здесь
+                </div>
+            </div>
+        </div>
+
+        <!-- Кнопки отправки -->
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn" style="background: #10b981; flex: 1;">
+                📤 Добавить фильм
+            </button>
+            <a href="{{ url_for('film_list') }}" class="btn" style="background: #64748b; flex: 1;">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+function togglePosterType() {
+    const urlField = document.getElementById('url-field');
+    const uploadField = document.getElementById('upload-field');
+    const urlRadio = document.querySelector('input[name="poster_type"][value="url"]');
+
+    if (urlRadio.checked) {
+        urlField.style.display = 'block';
+        uploadField.style.display = 'none';
+    } else {
+        urlField.style.display = 'none';
+        uploadField.style.display = 'block';
+    }
+}
+
+// Превью при вводе ссылки
+document.querySelector('input[name="poster_url"]').addEventListener('input', function(e) {
+    const preview = document.getElementById('poster-preview');
+    const img = preview.querySelector('img') || document.createElement('img');
+
+    if (e.target.value && e.target.value.startsWith('http')) {
+        img.src = e.target.value;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.onerror = function() {
+            preview.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #ef4444;">❌ Неверная ссылка</div>';
+        };
+
+        preview.innerHTML = '';
+        preview.appendChild(img);
+    }
+});
+
+// Превью при выборе файла
+document.querySelector('input[name="poster_file"]').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('poster-preview');
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+
+            preview.innerHTML = '';
+            preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Инициализация
+togglePosterType();
+</script>
+{% endblock %}

@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Мои отзывы{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #3b82f6; margin-bottom: 2rem;">📝 Мои отзывы</h1>
+
+    {% if reviews.items %}
+        <div class="reviews-list">
+            {% for review, film_title in reviews.items %}
+            <div class="review-card {% if not review.is_visible %}review-hidden{% endif %}">
+                <div class="review-header">
+                    <div class="review-film">
+                        <strong>{{ film_title }}</strong>
+                    </div>
+                    <div class="review-rating">
+                        <span class="stars">★</span>
+                        <span>{{ review.rating }}</span>
+                    </div>
+                    <div class="review-date">
+                        {{ review.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </div>
+                </div>
+
+                <div class="review-content">
+                    <p>{{ review.content[:300] }}{% if review.content|length > 300 %}...{% endif %}</p>
+                </div>
+
+                <div class="review-actions">
+                    <a href="{{ url_for('film_detail', film_id=review.film_id) }}" class="btn btn-sm">👁️ К фильму</a>
+                    <a href="{{ url_for('review_edit', review_id=review.id) }}" class="btn btn-sm btn-edit">✏️ Редактировать</a>
+                    <form action="{{ url_for('review_delete', review_id=review.id) }}" method="POST"
+                    onsubmit="return confirm('Удалить отзыв?');" style="display: inline;">
+                    <button type="submit" class="btn btn-sm btn-danger">🗑️ Удалить</button>
+                </form>
+                </div>
+
+                {% if not review.is_visible %}
+                    <div class="review-hidden-notice">
+                        ⚠️ Этот отзыв скрыт модератором
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if reviews.pages > 1 %}
+        <div class="pagination" style="margin-top: 2rem; text-align: center;">
+            {% if reviews.has_prev %}
+                <a href="{{ url_for('my_reviews', page=reviews.prev_num) }}" class="btn">← Назад</a>
+            {% endif %}
+
+            <span style="color: #94a3b8; margin: 0 1rem;">
+                Страница {{ reviews.page }} из {{ reviews.pages }}
+            </span>
+
+            {% if reviews.has_next %}
+                <a href="{{ url_for('my_reviews', page=reviews.next_num) }}" class="btn">Вперед →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <p>У вас пока нет отзывов</p>
+            <a href="{{ url_for('film_list') }}" class="btn btn-primary">🎬 Найти фильм для отзыва</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.card {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2rem;
+    border-radius: 1rem;
+}
+
+.reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.review-card {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    border-left: 4px solid #3b82f6;
+}
+
+.review-hidden {
+    border-left: 4px solid #f59e0b;
+    opacity: 0.7;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.review-film {
+    font-size: 1.2rem;
+    color: white;
+    font-weight: 600;
+}
+
+.review-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #fbbf24;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.review-date {
+    color: #94a3b8;
+    font-size: 0.875rem;
+}
+
+.review-content p {
+    color: #e2e8f0;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.review-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    text-align: center;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-edit {
+    background: #10b981;
+    color: white;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+.review-hidden-notice {
+    background: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #94a3b8;
+}
+
+.pagination .btn {
+    background: #64748b;
+    color: white;
+    padding: 0.5rem 1rem;
+}
+
+@media (max-width: 768px) {
+    .review-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}

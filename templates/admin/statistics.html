@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Статистика системы{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #8b5cf6; margin-bottom: 2rem;">📊 Детальная статистика</h1>
+
+    <!-- Статистика по ролям -->
+    <div style="margin-bottom: 3rem;">
+        <h2 style="color: #3b82f6; margin-bottom: 1rem;">👥 Распределение пользователей по ролям</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+            {% for stat in user_stats %}
+            <div style="background: rgba(59, 130, 246, 0.1); padding: 1.5rem; border-radius: 0.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="color: #3b82f6; margin: 0;">
+                        {% if stat.role == 'admin' %}👑 Администраторы
+                        {% elif stat.role == 'moderator' %}🛡️ Модераторы
+                        {% elif stat.role == 'user' %}👤 Пользователи
+                        {% elif stat.role == 'guest' %}👁️ Гости
+                        {% else %}{{ stat.role }}{% endif %}
+                    </h3>
+                    <span style="font-size: 2rem; font-weight: 500; color: #e2e8f0;">{{ stat.count }}</span>
+                </div>
+                <div style="color: #94a3b8; font-size: 0.875rem;">
+                    {% if stat.avg_age_days is not none %}
+                        Средний возраст аккаунта: {{ "%.1f"|format(stat.avg_age_days) }} дней
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Статистика по жанрам -->
+    <div style="margin-bottom: 3rem;">
+        <h2 style="color: #10b981; margin-bottom: 1rem;">🎬 Распределение фильмов по жанрам</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: rgba(16, 185, 129, 0.1);">
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Жанр</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Количество</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Средний рейтинг</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Средняя длительность</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Доля</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in film_stats %}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <td style="padding: 1rem; color: #e2e8f0;">{{ stat.genre or 'Не указан' }}</td>
+                        <td style="padding: 1rem; color: #e2e8f0; font-weight: 500;">{{ stat.count }}</td>
+                        <td style="padding: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="color: #fbbf24;">★</span>
+                                <span style="color: #fbbf24; font-weight: 500;">{{ "%.1f"|format(stat.avg_rating or 0) }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem; color: #e2e8f0;">{{ "%.0f"|format(stat.avg_duration or 0) }} мин</td>
+                        <td style="padding: 1rem; color: #e2e8f0;">
+                            {{ "%.1f"|format((stat.count / total_films) * 100 if total_films > 0 else 0) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Топ фильмов -->
+    <div style="margin-bottom: 3rem;">
+        <h2 style="color: #f59e0b; margin-bottom: 1rem;">🏆 Топ-10 фильмов по рейтингу</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for film in top_films %}
+            <div style="background: rgba(245, 158, 11, 0.1); padding: 1.5rem; border-radius: 0.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <h3 style="color: #f59e0b; margin: 0;">{{ film.title }}</h3>
+                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                        <span style="color: #fbbf24;">★</span>
+                        <span style="color: #fbbf24; font-weight: 500;">{{ film.rating }}</span>
+                    </div>
+                </div>
+                <div style="color: #94a3b8; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                    {{ film.release_year }} • {{ film.genre }} • {{ film.duration }} мин
+                </div>
+                <div style="color: #cbd5e1; font-size: 0.875rem;">
+                    {{ film.description[:100] }}...
+                </div>
+                <div style="margin-top: 1rem;">
+                    <a href="{{ url_for('film_detail', film_id=film.id) }}" class="btn" style="font-size: 0.875rem; padding: 0.25rem 0.75rem;">
+                        Подробнее
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Топ пользователей -->
+    <div>
+        <h2 style="color: #ec4899; margin-bottom: 1rem;">👥 Самые активные пользователи</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: rgba(236, 72, 153, 0.1);">
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">#</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Пользователь</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Добавлено фильмов</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Оставлено отзывов</th>
+                        <th style="padding: 1rem; text-align: left; color: #94a3b8;">Общая активность</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i, user in active_users %}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <td style="padding: 1rem; color: #94a3b8;">{{ i + 1 }}</td>
+                        <td style="padding: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(236, 72, 153, 0.2); 
+                                          display: flex; align-items: center; justify-content: center; font-weight: 500;">
+                                    {{ user[0][:1].upper() }}
+                                </div>
+                                <span style="color: #e2e8f0; font-weight: 500;">{{ user[0] }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem; color: #e2e8f0;">{{ user[1] }}</td>
+                        <td style="padding: 1rem; color: #e2e8f0;">{{ user[2] }}</td>
+                        <td style="padding: 1rem; color: #e2e8f0; font-weight: 500;">{{ user[1] + user[2] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 1.5rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">
+        ← Назад в админ-панель
+    </a>
+</div>
+{% endblock %}

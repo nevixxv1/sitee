@@ -1,0 +1,163 @@
+
+{% extends "base.html" %}
+
+{% block title %}Логи системы{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: #64748b; margin-bottom: 2rem;">📋 Логи системы</h1>
+
+    <!-- Фильтры логов -->
+    <div style="background: rgba(255, 255, 255, 0.05); padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 2rem;">
+        <form method="get" action="{{ url_for('admin_logs') }}" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Тип лога</label>
+                <select name="type" style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3); 
+                        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                    <option value="all" {% if log_type == 'all' %}selected{% endif %}>Все логи</option>
+                    <option value="error" {% if log_type == 'error' %}selected{% endif %}>Ошибки</option>
+                    <option value="warning" {% if log_type == 'warning' %}selected{% endif %}>Предупреждения</option>
+                    <option value="info" {% if log_type == 'info' %}selected{% endif %}>Информация</option>
+                    <option value="security" {% if log_type == 'security' %}selected{% endif %}>Безопасность</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Дата</label>
+                <input type="date" name="date" value="{{ date_filter }}" 
+                       style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3); 
+                              border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+            </div>
+
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: #94a3b8;">Уровень</label>
+                <select style="width: 100%; padding: 0.5rem 1rem; background: rgba(0, 0, 0, 0.3); 
+                        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 0.25rem; color: white;">
+                    <option>Все уровни</option>
+                    <option>DEBUG</option>
+                    <option>INFO</option>
+                    <option>WARNING</option>
+                    <option>ERROR</option>
+                    <option>CRITICAL</option>
+                </select>
+            </div>
+
+            <div style="align-self: end;">
+                <button type="submit" class="btn" style="width: 100%; background: #64748b;">
+                    🔍 Применить
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Логи -->
+    <div style="background: rgba(0, 0, 0, 0.3); border-radius: 0.5rem; overflow: hidden;">
+        <div style="padding: 1rem; background: rgba(0, 0, 0, 0.5); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="color: #94a3b8;">Системные логи (последние 100 записей)</div>
+                <button onclick="refreshLogs()" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">
+                    🔄 Обновить
+                </button>
+            </div>
+        </div>
+
+        <div style="max-height: 500px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.875rem;">
+            <!-- Пример логов -->
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #10b981;">
+                [2024-12-03 14:30:15] INFO: Система запущена успешно
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #3b82f6;">
+                [2024-12-03 14:31:22] INFO: Пользователь admin вошел в систему
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #f59e0b;">
+                [2024-12-03 14:35:10] WARNING: Попытка неавторизованного доступа к /admin/dashboard
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #ef4444;">
+                [2024-12-03 14:40:05] ERROR: Не удалось подключиться к базе данных (повторная попытка)
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #10b981;">
+                [2024-12-03 14:45:30] INFO: Создана резервная копия базы данных
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #3b82f6;">
+                [2024-12-03 14:50:15] INFO: Новый пользователь зарегистрирован: test_user
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #10b981;">
+                [2024-12-03 15:00:00] INFO: Ежедневная задача выполнена успешно
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #ef4444;">
+                [2024-12-03 15:15:45] ERROR: Файл не найден: /static/uploads/poster_123.jpg
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #f59e0b;">
+                [2024-12-03 15:30:20] WARNING: Высокая нагрузка на сервер (85% CPU)
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #3b82f6;">
+                [2024-12-03 15:45:10] INFO: Отправлено уведомление администратору
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #8b5cf6;">
+                [2024-12-03 16:00:00] DEBUG: Проверка состояния системы...
+            </div>
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #10b981;">
+                [2024-12-03 16:15:30] INFO: Система работает стабильно
+            </div>
+        </div>
+    </div>
+
+    <!-- Действия с логами -->
+    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <button onclick="downloadLogs()" class="btn" style="background: #3b82f6;">
+            📥 Скачать логи
+        </button>
+        <button onclick="if(confirm('Очистить все логи системы?')) { clearLogs(); }" 
+                class="btn" style="background: #ef4444;">
+            🗑️ Очистить логи
+        </button>
+        <button onclick="viewSystemInfo()" class="btn" style="background: #8b5cf6;">
+            ℹ️ Системная информация
+        </button>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 1.5rem;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">
+        ← Назад в админ-панель
+    </a>
+</div>
+
+<script>
+function refreshLogs() {
+    location.reload();
+}
+
+function downloadLogs() {
+    alert('Начинается загрузка логов...');
+    // В реальном приложении здесь был бы AJAX запрос для скачивания
+    setTimeout(() => {
+        alert('✅ Логи успешно скачаны!');
+    }, 1000);
+}
+
+function clearLogs() {
+    alert('Логи очищаются...');
+    setTimeout(() => {
+        alert('✅ Логи успешно очищены!');
+        location.reload();
+    }, 1000);
+}
+
+function viewSystemInfo() {
+    const info = `
+=== Системная информация ===
+Версия системы: FilmHub v2.1.0
+Время работы: 5 дней 3 часа 45 минут
+Пользователей в системе: 156
+Фильмов в базе: 428
+Отзывов: 1,245
+Размер базы данных: 45.2 MB
+Использование CPU: 15%
+Использование памяти: 1.2 GB / 4 GB (30%)
+    `.trim();
+
+    alert(info);
+}
+</script>
+{% endblock %}

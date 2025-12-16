@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - FilmHub{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 0 auto;">
+    <h1 style="color: #10b981; margin-bottom: 1.5rem; text-align: center;">📝 Регистрация</h1>
+    
+    <form method="post">
+        <div class="form-group">
+            <label for="username">Имя пользователя</label>
+            <input type="text" id="username" name="username" required autofocus>
+            <small style="color: #94a3b8; font-size: 0.875rem;">3-80 символов, буквы, цифры, дефисы и подчеркивания</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" required>
+            <small style="color: #94a3b8; font-size: 0.875rem;">Не менее 8 символов</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="password2">Подтвердите пароль</label>
+            <input type="password" id="password2" name="password2" required>
+        </div>
+        
+        <div class="form-group" style="text-align: center; margin-top: 2rem;">
+            <button type="submit" class="btn" style="width: 100%; background: #10b981;">Зарегистрироваться</button>
+        </div>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1.5rem; color: #94a3b8;">
+        Уже есть аккаунт? <a href="{{ url_for('login') }}" style="color: #60a5fa;">Войдите</a>
+    </div>
+</div>
+{% endblock %}
